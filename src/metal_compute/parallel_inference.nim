@@ -7,7 +7,7 @@
 ## - 事前バッファ確保（メモリ確保オーバーヘッド削減）
 ## - 2000万+ samples/sec（8スレッド）
 
-import std/[cpuinfo, times, monotimes, strformat]
+import std/[cpuinfo, times, monotimes]
 import ./extreme_inference
 
 const

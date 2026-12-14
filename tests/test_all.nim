@@ -1,7 +1,7 @@
 ## nim-metal-compute 統合テスト
 ## 全機能の動作確認 - 100% Coverage
 
-import std/[unittest, tempfiles, os, strformat, strutils, tables]
+import std/[unittest, tempfiles, os, strformat, strutils, tables, json]
 import ../src/metal_compute
 import ../src/metal_compute/simd_inference
 import ../src/metal_compute/ultra_fast_inference as ultra
@@ -53,6 +53,15 @@ suite "NetworkSpec DSL":
 
     check restored.name == spec.name
     check restored.layers.len == spec.layers.len
+
+suite "NetworkSpec from a file outside RFC 8259":
+  test "a spec file with a trailing comma is refused with JsonParsingError":
+    let (tmpFile, tmpPath) = createTempFile("spec_", ".json")
+    tmpFile.write("""{"name": "X",}""")
+    tmpFile.close()
+    defer: removeFile(tmpPath)
+    expect JsonParsingError:
+      discard loadSpec(tmpPath)
 
 suite "NetworkWeights":
   test "create weights from spec":

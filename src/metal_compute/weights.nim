@@ -7,8 +7,12 @@
 ##   - .safetensors - SafeTensors形式 (将来)
 
 import std/[streams, json, tables, strformat, strutils, random, math, os]
+import nim_json_read
 import network_spec
 import errors
+
+const MaxWeightsJsonBytes* = 256 * 1024 * 1024
+  ## the longest weights JSON text loadJSON reads; provisional (no measured basis): it had no limit and weights as JSON are far over the reader's 1 MiB default
 
 type
   WeightTensor* = object
@@ -222,7 +226,11 @@ proc loadNMWResult*(path: string): NMCResult[NetworkWeights] =
     var specJson = newString(specLen)
     discard s.readData(addr specJson[0], specLen)
 
-    let spec = fromJson(parseJson(specJson))
+    let readSpec = readJson(specJson)
+    if not readSpec.ok:
+      return err[NetworkWeights](newError(ekInvalidFormat,
+        "Invalid NMW network definition", readSpec.reason, "loadNMWResult"))
+    let spec = fromJson(readSpec.node)
     var weights = newNetworkWeights(spec)
 
     # テンソル数
@@ -321,7 +329,10 @@ proc loadNMW*(path: string): NetworkWeights =
   var specJson = newString(specLen)
   discard s.readData(addr specJson[0], specLen)
 
-  let spec = fromJson(parseJson(specJson))
+  let readSpec = readJson(specJson)
+  if not readSpec.ok:
+    raise newException(JsonParsingError, "Invalid NMW network definition: " & readSpec.reason)   # the exception parseJson raised before
+  let spec = fromJson(readSpec.node)
   result = newNetworkWeights(spec)
 
   # テンソル数
@@ -375,7 +386,10 @@ proc saveJSON*(weights: NetworkWeights, path: string) =
 
 proc loadJSON*(path: string): NetworkWeights =
   ## JSON形式から読み込み
-  let json = parseJson(readFile(path))
+  let readAll = readJson(readFile(path), MaxWeightsJsonBytes)
+  if not readAll.ok:
+    raise newException(JsonParsingError, path & ": " & readAll.reason)   # the exception parseJson raised before
+  let json = readAll.node
   let spec = fromJson(json["spec"])
   result = newNetworkWeights(spec)
 

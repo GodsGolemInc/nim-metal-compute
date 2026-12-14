@@ -7,7 +7,8 @@
 ##     .addDense("hidden2", 128, 64, actReLU)
 ##     .addDense("output", 64, 10, actSoftmax)
 
-import std/[strformat, strutils, json, tables]
+import std/[strformat, strutils, json]
+import nim_json_read
 import errors
 
 type
@@ -245,8 +246,10 @@ proc saveSpec*(spec: NetworkSpec, path: string) =
 
 proc loadSpec*(path: string): NetworkSpec =
   ## ファイルからネットワーク定義を読み込み
-  let json = parseJson(readFile(path))
-  result = fromJson(json)
+  let read = readJson(readFile(path))
+  if not read.ok:
+    raise newException(JsonParsingError, path & ": " & read.reason)   # the exception parseJson raised before
+  result = fromJson(read.node)
 
 # ========== ユーティリティ ==========
 

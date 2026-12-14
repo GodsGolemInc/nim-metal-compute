@@ -7,7 +7,7 @@
 ##   let result = nn.infer(input)  # 自動でGPU/CPU選択
 
 import std/[times, strformat, strutils, os, tables, math]
-import network_spec, weights, codegen
+import network_spec, weights
 
 when defined(macosx):
   # Metalバインディングの動的ロード用の型定義

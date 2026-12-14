@@ -7,7 +7,7 @@
 ## - Supervisorによる障害復旧
 ## - ラウンドロビンルーティング
 
-import std/[json, times, tables, options, cpuinfo, atomics, monotimes, strformat]
+import std/atomics
 import ./extreme_inference
 
 const

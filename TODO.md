@@ -39,8 +39,6 @@ Unlike other GPU compute backends (CUDA, ROCm, Vulkan, WebGPU, Level Zero), nim-
 
 ### Integration Testing
 
-- [ ] Test with nim-ml-framework
-- [ ] Test with nim-ml-executor
 
 ### Documentation
 
