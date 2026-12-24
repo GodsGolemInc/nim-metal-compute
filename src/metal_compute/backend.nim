@@ -19,13 +19,14 @@
 ## matrices.
 
 import std/math
+import compute/[q4k_gpu, conv1d_gpu]
 import compute/[device, delta_rule, gpu_ops, kernel_launch]
 
 {.compile("compute_shim.m", "-fobjc-arc").}
 {.passL: "-framework Metal -framework Foundation".}
 
 const
-  kernelSource = withElementwiseKernels(staticRead("kernels.metal"), elementwiseKernelsMetal)
+  kernelSource = withElementwiseKernels(staticRead("kernels.metal"), elementwiseKernelsMetal) & "\n" & q4kGpuSource & conv1dGpuSource
   defaultEncodeLimit* = 512        ## dispatches per command buffer before it is committed
   defaultPoolLimit* = 1 shl 30     ## bytes the reuse pool may hold
   errLen = 512
@@ -257,6 +258,7 @@ proc newMetalDevice*(encodeLimit = defaultEncodeLimit, poolLimit = defaultPoolLi
       alloc: metalAlloc, free: metalFree, hostPointer: metalHostPointer,
       copyIn: metalCopyIn, copyOut: metalCopyOut, sync: metalSync, trim: metalTrim,
       copyView: gpuCopyView[MetalKernels], fill: gpuFill[MetalKernels], gemm: metalGemm,
+      gemvQ4K: gpuGemvQ4K[MetalKernels], snakeBeta: gpuSnake[MetalKernels], conv1d: gpuConv1d[MetalKernels],
       unary: gpuUnary[MetalKernels], unaryBackward: gpuUnaryBackward[MetalKernels],
       binary: gpuBinary[MetalKernels], reduce: gpuReduce[MetalKernels], softmax: gpuSoftmax[MetalKernels],
       rmsNorm: gpuRmsNorm[MetalKernels], rmsNormBackward: gpuRmsNormBackward[MetalKernels],
